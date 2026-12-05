@@ -1,6 +1,6 @@
 # What's On Malaysia
 
-A website that collects **book promotions**, **tech events**, **orchestra & classical concerts**, **hobby workshops** and **video game events** in Malaysia into one place, refreshed automatically every morning.
+A website that collects **book promotions**, **tech events**, **orchestra & classical concerts**, **hobby workshops**, **video game events** and **volunteering roles** in Malaysia into one place, refreshed automatically every morning.
 
 It uses an LLM (Google Gemini) only where judgement is needed — reading messy promo pages and banner images, and deciding which tab an event belongs in — and plain code everywhere else. Its accuracy is measured against hand-labelled test sets.
 
@@ -13,7 +13,8 @@ It uses an LLM (Google Gemini) only where judgement is needed — reading messy 
 
 ## Features
 
-- **Five tabs**, each with its own colour: Books · Tech · Orchestra · Workshops · Video games.
+- **Six tabs**, each with its own colour: Books · Tech · Orchestra · Workshops · Video games · Volunteering.
+- **Volunteering in KL and Selangor** — dated roles from MAD for Good, plus a hand-picked list of groups that take volunteers all year (soup kitchens, tutoring, animal shelters, clean-ups).
 - **Three ways to browse:** cards, a timeline, or a month calendar (tap a busy day to see everything on it). The site remembers your last tab and layout, so reloading the page brings you back to them.
 - **Fresh every morning** — every tab is refreshed at 7 a.m. Malaysia time, so visitors never wait for scraping.
 - **Stickers** for what's new, on now, starting today or tomorrow, ending soon, and sold out, plus your own ★ Want / ✓ Going marks, shown in all three views (cards, timeline and calendar).
@@ -55,6 +56,8 @@ flowchart LR
 | Malaysia What's On | Orchestra, Workshops, Video games | JSON-LD on each event page (cached for a week) | Parsed with code; events whose dates are only *tentative* are skipped; Gemini sorts the rest into tabs |
 | KL Events Calendar | Orchestra, Workshops, Video games | Public events API (WordPress plugin) | Parsed with code, including the site's own categories; Gemini sorts events into tabs |
 | Watchlist | Video games | Hand-written list | Big yearly gaming events to check by hand, with one-click Google searches |
+| MAD for Good | Volunteering | Data embedded in the search page (`window.__initialState`) | Parsed with code — no LLM at all; only roles whose address is in KL, Selangor or Putrajaya are kept |
+| Volunteer groups | Volunteering | Hand-written list (`web/lib/volunteer-orgs.ts`) | Groups that take volunteers all year, with links to their volunteer pages |
 | Eventsize keywords | All tabs | Links only (`web/lib/eventsize.ts`) | Keyword links that open a search of eventsize.com; nothing is read from the site |
 
 ## Accuracy
@@ -99,7 +102,7 @@ The model wasn't reasoning badly: for *The 9th* (Beethoven's 9th Symphony) it ha
 - **Everything is pinned.** A specific model (not a `-latest` nickname, which silently changes) and exact library versions.
 - **Stable identity for items the LLM describes differently each run.** Events are matched by link, or by near-identical titles with overlapping dates across sites; promos by near-identical titles within the same store.
 - **A weaker answer never erases good data.** When a refresh returns an empty field (e.g. no end date), the value already stored is kept.
-- **Respect each site's rules.** Every source's `robots.txt` was read before adding it, and a site that blocks AI crawlers was left out because this project sends listings to an LLM. Fetching is polite: at most one page a second, stopping at the first "too many requests".
+- **Respect each site's rules.** Every source's `robots.txt` was read before adding it, and a site that blocks AI crawlers was left out because this project sends listings to an LLM. Fetching is polite: at most one page a second, stopping at the first "too many requests". The volunteering reader also names itself honestly (`WhatsOnMalaysiaBot`, with a link back to the site) instead of pretending to be a browser.
 - **Link out, don't copy.** Each card shows only a short summary and links to the original listing for full details and tickets.
 - **Malaysia time everywhere.** Feeds and cloud servers use UTC; all dates are converted to UTC+8 in one place (`clock.py`).
 
@@ -149,7 +152,7 @@ To report a problem, see [SECURITY.md](SECURITY.md).
 - **Reading security alerts critically** — CodeQL flagged two things. One was real: error messages from failed sources (which can contain internal details) were sent to the page, so now the full error only goes to the server log and the page gets a short summary. The other was a false positive: signing tokens with HMAC-SHA256 and a random server secret looks like weak password hashing to the scanner, so it was dismissed with a written reason.
 - **Redeploying the wrong version** — on the hosting dashboard, "Redeploy" on an older row rebuilt an older commit and quietly replaced the newest one.
 - **A one-line edit broke only sign-in** — while adding a new setting, an existing one (`TOKEN_DAYS`) was overwritten. Browsing still worked, so nothing looked wrong until someone signed in and the API crashed. The browser reported it as a confusing "CORS" error, because a crashed server sends no permission headers; the server's own log showed the real cause (`NameError`). Lesson: read the server log first, and test the sign-in path before every release.
-- **Rejected sources:** a bookshop feed abandoned since 2023, a ticketing site's blog feed, a gaming news feed with one Malaysian event in two months of posts, allevents.in (its robots.txt blocks AI crawlers such as ClaudeBot from the whole site; since this project sends listings to an LLM, I respected that), Eventbrite (no public event-search API, and its terms forbid scraping), eventsize.com (re-checked in November 2026: the public page still showed only February events, and every page answers automated visitors with Cloudflare's "Just a moment..." bot check; getting around a bot check isn't something this project does; each tab links to Eventsize keyword searches instead), the KLCC Convention Centre page (events load in the browser; its big events already come via other sources), and two sites that block automated visitors outright.
+- **Rejected sources:** a bookshop feed abandoned since 2023, a ticketing site's blog feed, a gaming news feed with one Malaysian event in two months of posts, allevents.in (its robots.txt blocks AI crawlers such as ClaudeBot from the whole site; since this project sends listings to an LLM, I respected that), Eventbrite (no public event-search API, and its terms forbid scraping), eventsize.com (re-checked in November 2026: the public page still showed only February events, and every page answers automated visitors with Cloudflare's "Just a moment..." bot check; getting around a bot check isn't something this project does; each tab links to Eventsize keyword searches instead), the KLCC Convention Centre page (events load in the browser; its big events already come via other sources), for volunteering: sukarelawan.my (the address no longer exists), Sedunia (stopped public missions in March 2026) and paid "voluntourism" sites such as Workaway (not local volunteering), and two sites that block automated visitors outright.
 
 ## Limitations
 
@@ -260,6 +263,7 @@ events.py               Turns calendar events and concerts into rows
 db.py                   Storage (Turso online, SQLite locally), duplicate matching, accounts and plans
 clock.py                Malaysia-time helpers
 copy_to_turso.py        One-off copy of a local database into Turso
+volunteers.py           Reads volunteer roles from MAD for Good (code only, no LLM)
 watchlist.json          Hand-written list of video game events to check
 app.py                  The original Streamlit version
 requirements.txt        Libraries for the live server and the daily job
@@ -271,7 +275,7 @@ SECURITY.md             How to report a security problem
 web/                    The website (Next.js)
   app/                  Pages: the main page and /privacy
   components/           Tabs, cards, timeline, calendar, details window, plans board, sign-in
-  lib/                  Talking to the API, dates, sign-in, sounds and confetti, Eventsize keyword links
+  lib/                  Talking to the API, dates, sign-in, sounds and confetti, Eventsize keyword links, volunteer groups
 ```
 
 ## Future work

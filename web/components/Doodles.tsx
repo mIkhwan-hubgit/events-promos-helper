@@ -48,6 +48,14 @@ export function GamepadDoodle({ size = 24, className }: Props) {
   );
 }
 
+export function HeartDoodle({ size = 24, className }: Props) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path d="M12 20.5C10 19 3 14.5 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2c0 5.3-7 9.8-9 11.3z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function StarDoodle({ size = 24, className }: Props) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" className={className} aria-hidden="true">
@@ -68,5 +76,7 @@ export function TabIcon({ category, size = 18 }: { category: CategoryId; size?: 
       return <BrushDoodle size={size} />;
     case "video_games":
       return <GamepadDoodle size={size} />;
+    case "volunteer":
+      return <HeartDoodle size={size} />;
   }
 }

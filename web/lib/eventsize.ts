@@ -37,4 +37,8 @@ export const EVENTSIZE_KEYWORDS: Record<CategoryId, string[]> = {
     "gaming", "esports", "game tournament", "LAN party", "cosplay", "anime", 
     "comic con", "convention", "game developer", "indie games", "retro gaming", "VR",
   ],
+  volunteer: [
+    "volunteer", "charity", "community service", "fundraiser", "charity run", "beach cleanup",
+    "tree planting", "gotong-royong", "soup kitchen", "blood donation", "animal shelter", "NGO",
+  ],
 };

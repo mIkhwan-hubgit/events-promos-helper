@@ -15,6 +15,7 @@
   --orchestra: #7a4bd3;
   --workshop: #23935a;
   --games: #d9407f;
+  --volunteer: #0f8b8d;
   --sticker: #ffd23f;
   --sticker-ink: #2b2420;
   --on-accent: #ffffff;
@@ -36,6 +37,7 @@
     --orchestra: #ad8eff;
     --workshop: #4dcb86;
     --games: #ff6fad;
+    --volunteer: #3fd0c9;
     --on-accent: #1c1815;
     --blob-opacity: 0.32;
     color-scheme: dark;
@@ -54,6 +56,7 @@
   --orchestra: #ad8eff;
   --workshop: #4dcb86;
   --games: #ff6fad;
+  --volunteer: #3fd0c9;
   --on-accent: #1c1815;
   --blob-opacity: 0.32;
   color-scheme: dark;
@@ -65,6 +68,7 @@
 [data-tab="orchestra"] { --accent: var(--orchestra); }
 [data-tab="workshop"] { --accent: var(--workshop); }
 [data-tab="video_games"] { --accent: var(--games); }
+[data-tab="volunteer"] { --accent: var(--volunteer); }
 [data-tab="plans"] { --accent: var(--ink); }
 
 /* Let Tailwind use the tokens: bg-surface, text-muted, border-line, bg-accent... */
@@ -82,6 +86,7 @@
   --color-orchestra: var(--orchestra);
   --color-workshop: var(--workshop);
   --color-games: var(--games);
+  --color-volunteer: var(--volunteer);
   --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
   --font-sans: var(--font-figtree), system-ui, -apple-system, "Segoe UI", sans-serif;
 }

@@ -6,6 +6,7 @@ const CHIPS = [
   { label: "Orchestra", color: "var(--orchestra)" },
   { label: "Workshops", color: "var(--workshop)" },
   { label: "Video games", color: "var(--games)" },
+  { label: "Volunteering", color: "var(--volunteer)" },
 ];
 
 export default function Hero() {
@@ -26,8 +27,8 @@ export default function Hero() {
         What&apos;s On Malaysia<span className="text-books">.</span>
       </h1>
       <p className="mt-4 max-w-[52ch] text-lg text-muted">
-        Book sales, tech meetups, orchestra nights, hobby workshops and gaming festivals, gathered from the
-        sites that list them.
+        Book sales, tech meetups, orchestra nights, hobby workshops, gaming festivals and volunteering,
+        gathered from the sites that list them.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
         {CHIPS.map((chip) => (

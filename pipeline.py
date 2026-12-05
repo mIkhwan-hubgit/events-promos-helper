@@ -13,11 +13,12 @@ from fetcher import (fetch_cloudjoi_events, fetch_feed_text, fetch_ical_events, 
                      fetch_klec_events, fetch_mwo_events, fetch_text)
 from llm import classify_events, extract_concerts, extract_promos, pick_tech_events
 from sources import SOURCES
+from volunteers import fetch_madforgood_roles
 
 FETCHERS = {"html": fetch_text, "feed": fetch_feed_text}
 EVENT_FETCHERS = {"ical": fetch_ical_events, "jsonld": fetch_jsonld_events, "cloudjoi": fetch_cloudjoi_events,
                   "mwo": fetch_mwo_events, "klec": fetch_klec_events}
-EMPTY_IS_NORMAL = set(EVENT_FETCHERS) | {"concert_page"}  # sources where finding nothing isn't a failure
+EMPTY_IS_NORMAL = set(EVENT_FETCHERS) | {"concert_page", "madforgood"}  # sources where finding nothing isn't a failure
 COOLDOWN_HOURS = 6
 
 
@@ -42,6 +43,7 @@ CATEGORIES = {
     "orchestra": "🎻 Orchestra & classical",
     "workshop": "🎨 Workshops",
     "video_games": "🎮 Video games",
+    "volunteer": "🤝 Volunteering",    
 }
 
 def safe_link(link):
@@ -56,6 +58,8 @@ def sources_for(category):
 
 
 def process_source(source):
+    if source["type"] == "madforgood":
+        return fetch_madforgood_roles(source["url"])  # already read with code; nothing for Gemini to do
     if source["type"] == "concert_page":
         try:
             text, _ = fetch_text(source["url"])

@@ -22,6 +22,7 @@ import EventsizeWatchlist from "./EventsizeWatchlist";
 import PlansBoard from "./PlansBoard";
 import { usePlans } from "./PlansProvider";
 import TimelineView from "./TimelineView";
+import VolunteerOrgs from "./VolunteerOrgs";
 
 type Loaded = {
   events: Partial<Record<CategoryId, CategoryEvents>>;
@@ -281,6 +282,7 @@ export default function EventBrowser() {
                     </ul>
                   </div>
                 )}
+                {tab === "volunteer" && <VolunteerOrgs />}
                 {tab !== "plans" && <EventsizeWatchlist category={tab} />}
               </motion.div>
             </AnimatePresence>

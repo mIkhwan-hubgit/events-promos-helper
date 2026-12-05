@@ -13,7 +13,8 @@ export function stickerFor(event: EventItem, today: string): Sticker | null {
   if (/sold out/i.test(details)) return { text: "Sold out", tone: "grey" };
   if (event.is_new) return { text: "NEW!", tone: "yellow" };
 
-  if (event.category === "bookstore_promo") {
+  // Promos and volunteer roles run for a while, so count down to the last day
+  if (event.category === "bookstore_promo" || event.category === "volunteer") {
     if (!event.end_date) return null;
     const left = daysBetween(today, event.end_date);
     if (left === 0) return { text: "Ends today!", tone: "accent" };

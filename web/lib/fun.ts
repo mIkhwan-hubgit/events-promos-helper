@@ -13,7 +13,7 @@ export function originOf(element: Element | null): Origin | undefined {
 export function celebrate(origin?: Origin) {
   // use the site's own tab colours
   const styles = getComputedStyle(document.documentElement);
-  const colors = ["--books", "--tech", "--orchestra", "--workshop", "--games", "--sticker"]
+  const colors = ["--books", "--tech", "--orchestra", "--workshop", "--games", "--volunteer", "--sticker"]
     .map((name) => styles.getPropertyValue(name).trim())
     .filter(Boolean);
   confetti({

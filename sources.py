@@ -88,4 +88,10 @@ SOURCES = [
         "classify": True,
         "url": "https://malaysiawhatson.com/events/",
     },
+    {
+        "name": "MAD for Good",
+        "category": "volunteer",
+        "type": "madforgood",
+        "url": "https://platform.madforgood.org/volunteer/Kuala+Lumpur/opportunities?search_radius=50",
+    },
 ]

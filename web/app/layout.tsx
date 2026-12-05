@@ -15,7 +15,7 @@ const figtree = Figtree({
 
 export const metadata: Metadata = {
   title: "What's On Malaysia",
-  description: "Book promotions, tech events, concerts, workshops and gaming events in Malaysia.",
+  description: "Book promotions, tech events, concerts, workshops, gaming events and volunteering in Malaysia.",
 };
 
 // Runs before the page appears: applies a saved light/dark choice, so the page never flashes the wrong theme
