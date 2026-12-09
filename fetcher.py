@@ -435,11 +435,11 @@ def klec_time(event, field):
     return datetime.fromisoformat(event[field]).replace(tzinfo=MYT)
 
 
-def fetch_klec_events(url):
+def fetch_klec_events(url, headers=HEADERS):
     """KL Events Calendar: a WordPress events plugin with a public JSON list of upcoming events."""
     items, next_url, params = [], url, {"per_page": 50}
     for _ in range(5):  # at most 5 pages, so a site change can't make us loop forever
-        response = requests.get(next_url, params=params, headers=HEADERS, timeout=20)
+        response = requests.get(next_url, params=params, headers=headers, timeout=20)
         response.raise_for_status()
         data = response.json()
         items += data.get("events", [])
@@ -471,5 +471,17 @@ def fetch_klec_events(url):
             "link": e.get("url"),
             "host": None,
             "description": f"Category: {categories or 'none'}. About: {about}",
+            "categories": categories,
         })
     return events
+
+
+# Says honestly who is reading, with a link back to the site
+BOT_HEADERS = {"User-Agent": "WhatsOnMalaysiaBot/1.0 (+https://ikhwan-events-helper.vercel.app)"}
+
+
+def fetch_whatsonkl_events(url):
+    """WhatsOnKL uses the same WordPress events plugin as KL Events Calendar. Its robots.txt asks AI tools
+    not to use its content, so this reader names itself honestly and its events are sorted by code
+    (code_sort.py), never by Gemini."""
+    return fetch_klec_events(url, headers=BOT_HEADERS)

@@ -8,16 +8,17 @@ from concurrent.futures import ThreadPoolExecutor
 import requests
 
 import db
+from code_sort import sort_by_keywords
 from events import concerts_to_events, to_promo
 from fetcher import (fetch_cloudjoi_events, fetch_feed_text, fetch_ical_events, fetch_jsonld_events,
-                     fetch_klec_events, fetch_mwo_events, fetch_text)
+                     fetch_klec_events, fetch_mwo_events, fetch_text, fetch_whatsonkl_events)
 from llm import classify_events, extract_concerts, extract_promos, pick_tech_events
 from sources import SOURCES
 from volunteers import fetch_madforgood_roles
 
 FETCHERS = {"html": fetch_text, "feed": fetch_feed_text}
 EVENT_FETCHERS = {"ical": fetch_ical_events, "jsonld": fetch_jsonld_events, "cloudjoi": fetch_cloudjoi_events,
-                  "mwo": fetch_mwo_events, "klec": fetch_klec_events}
+                  "mwo": fetch_mwo_events, "klec": fetch_klec_events, "whatsonkl": fetch_whatsonkl_events}
 EMPTY_IS_NORMAL = set(EVENT_FETCHERS) | {"concert_page", "madforgood"}  # sources where finding nothing isn't a failure
 COOLDOWN_HOURS = 6
 
@@ -77,6 +78,8 @@ def process_source(source):
             events = pick_tech_events(events, source["name"])
         if source.get("classify"):
             events = classify_events(events, source["name"])
+        if source.get("keyword_sort"):
+            events = sort_by_keywords(events, source["name"])  # code only: this site asks AI tools not to use its content
         return [to_promo(e) for e in events]
     text, images = FETCHERS[source["type"]](source["url"])
     kept = []

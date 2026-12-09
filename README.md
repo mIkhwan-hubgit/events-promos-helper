@@ -6,6 +6,8 @@ It uses an LLM (Google Gemini) only where judgement is needed — reading messy 
 
 **Live site:** https://ikhwan-events-helper.vercel.app
 
+**New to the code?** [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) walks through the whole system with diagrams, from the big picture down to individual functions.
+
 ![The website on a computer](docs/screenshot-site.png)
 ![The website on a phone](docs/screenshot-phone.jpg)
 
@@ -56,6 +58,7 @@ flowchart LR
 | Malaysia What's On | Orchestra, Workshops, Video games | JSON-LD on each event page (cached for a week) | Parsed with code; events whose dates are only *tentative* are skipped; Gemini sorts the rest into tabs |
 | KL Events Calendar | Orchestra, Workshops, Video games | Public events API (WordPress plugin) | Parsed with code, including the site's own categories; Gemini sorts events into tabs |
 | Watchlist | Video games | Hand-written list | Big yearly gaming events to check by hand, with one-click Google searches |
+| WhatsOnKL | Orchestra, Workshops, Video games, Volunteering | Public events API (same WordPress plugin as KL Events Calendar) | Parsed with code and sorted into tabs by **fixed keywords, not Gemini**: its robots.txt asks AI tools not to use its content. Only the title and the site's own categories are checked; events that match no keyword are left out |
 | MAD for Good | Volunteering | Data embedded in the search page (`window.__initialState`) | Parsed with code — no LLM at all; only roles whose address is in KL, Selangor or Putrajaya are kept |
 | Volunteer groups | Volunteering | Hand-written list (`web/lib/volunteer-orgs.ts`) | Groups that take volunteers all year, with links to their volunteer pages |
 | Eventsize keywords | All tabs | Links only (`web/lib/eventsize.ts`) | Keyword links that open a search of eventsize.com; nothing is read from the site |
@@ -102,7 +105,7 @@ The model wasn't reasoning badly: for *The 9th* (Beethoven's 9th Symphony) it ha
 - **Everything is pinned.** A specific model (not a `-latest` nickname, which silently changes) and exact library versions.
 - **Stable identity for items the LLM describes differently each run.** Events are matched by link, or by near-identical titles with overlapping dates across sites; promos by near-identical titles within the same store.
 - **A weaker answer never erases good data.** When a refresh returns an empty field (e.g. no end date), the value already stored is kept.
-- **Respect each site's rules.** Every source's `robots.txt` was read before adding it, and a site that blocks AI crawlers was left out because this project sends listings to an LLM. Fetching is polite: at most one page a second, stopping at the first "too many requests". The volunteering reader also names itself honestly (`WhatsOnMalaysiaBot`, with a link back to the site) instead of pretending to be a browser.
+- **Respect each site's rules.** Every source's `robots.txt` was read before adding it, and a site that blocks AI crawlers was left out because this project sends listings to an LLM. Fetching is polite: at most one page a second, stopping at the first "too many requests". The volunteering and WhatsOnKL readers also name themselves honestly (`WhatsOnMalaysiaBot`, with a link back to the site) instead of pretending to be a browser. A site that allows ordinary readers but asks AI tools not to use its content (WhatsOnKL) is read without any AI: its events are sorted by keywords in code (`code_sort.py`).
 - **Link out, don't copy.** Each card shows only a short summary and links to the original listing for full details and tickets.
 - **Malaysia time everywhere.** Feeds and cloud servers use UTC; all dates are converted to UTC+8 in one place (`clock.py`).
 
@@ -123,7 +126,7 @@ The model wasn't reasoning badly: for *The 9th* (Beethoven's 9th Symphony) it ha
 - **Supply chain.** Exact versions and lockfiles; Dependabot updates with a 7-day cooldown; GitHub Actions pinned to commit SHAs with a read-only token; secret scanning with push protection; CodeQL code scanning. The server installs only what it runs: keeping the old Streamlit app's libraries out removed 42 known vulnerabilities (in Pillow) from production.
 - **Known trade-off:** the sign-in token is kept in browser storage (simpler with the website and API on different domains); the Content Security Policy limits what an injected script could do with it.
 
-To report a problem, see [SECURITY.md](SECURITY.md).
+To report a problem, see [SECURITY.md](SECURITY.md). For a plain-language walk-through of every measure above, with diagrams and the known weak spots, see [docs/HOW-SECURITY-WORKS.md](docs/HOW-SECURITY-WORKS.md).
 
 ## Lessons learned (bugs found and fixed)
 
@@ -264,12 +267,15 @@ db.py                   Storage (Turso online, SQLite locally), duplicate matchi
 clock.py                Malaysia-time helpers
 copy_to_turso.py        One-off copy of a local database into Turso
 volunteers.py           Reads volunteer roles from MAD for Good (code only, no LLM)
+code_sort.py            Sorts events into tabs by keyword, for sources that don't want AI used on their content
 watchlist.json          Hand-written list of video game events to check
 app.py                  The original Streamlit version
 requirements.txt        Libraries for the live server and the daily job
 requirements-streamlit.txt  Extra libraries for the Streamlit version (local only)
 eval_*.py, eval/        Accuracy tests: frozen snapshots and hand-labelled answer sheets
 SECURITY.md             How to report a security problem
+docs/HOW-IT-WORKS.md    A guided tour of the code, with diagrams
+docs/HOW-SECURITY-WORKS.md  A plain-language guide to the security measures
 .github/workflows/      The daily refresh schedule
 .github/dependabot.yml  Weekly dependency updates (with a 7-day cooldown)
 web/                    The website (Next.js)

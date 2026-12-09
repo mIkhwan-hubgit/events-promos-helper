@@ -94,4 +94,12 @@ SOURCES = [
         "type": "madforgood",
         "url": "https://platform.madforgood.org/volunteer/Kuala+Lumpur/opportunities?search_radius=50",
     },
+    {
+        "name": "WhatsOnKL",
+        "category": "orchestra",
+        "categories": ["orchestra", "workshop", "video_games", "volunteer"],
+        "type": "whatsonkl",
+        "keyword_sort": True,  # sorted by code, not Gemini: its robots.txt asks AI tools not to use its content
+        "url": "https://whatsonkl.com/wp-json/tribe/events/v1/events",
+    },
 ]
