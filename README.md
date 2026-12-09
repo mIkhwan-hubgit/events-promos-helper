@@ -6,8 +6,6 @@ It uses an LLM (Google Gemini) only where judgement is needed — reading messy 
 
 **Live site:** https://ikhwan-events-helper.vercel.app
 
-**New to the code?** [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) walks through the whole system with diagrams, from the big picture down to individual functions.
-
 ![The website on a computer](docs/screenshot-site.png)
 ![The website on a phone](docs/screenshot-phone.jpg)
 
@@ -126,7 +124,7 @@ The model wasn't reasoning badly: for *The 9th* (Beethoven's 9th Symphony) it ha
 - **Supply chain.** Exact versions and lockfiles; Dependabot updates with a 7-day cooldown; GitHub Actions pinned to commit SHAs with a read-only token; secret scanning with push protection; CodeQL code scanning. The server installs only what it runs: keeping the old Streamlit app's libraries out removed 42 known vulnerabilities (in Pillow) from production.
 - **Known trade-off:** the sign-in token is kept in browser storage (simpler with the website and API on different domains); the Content Security Policy limits what an injected script could do with it.
 
-To report a problem, see [SECURITY.md](SECURITY.md). For a plain-language walk-through of every measure above, with diagrams and the known weak spots, see [docs/HOW-SECURITY-WORKS.md](docs/HOW-SECURITY-WORKS.md).
+To report a problem, see [SECURITY.md](SECURITY.md).
 
 ## Lessons learned (bugs found and fixed)
 
@@ -274,8 +272,6 @@ requirements.txt        Libraries for the live server and the daily job
 requirements-streamlit.txt  Extra libraries for the Streamlit version (local only)
 eval_*.py, eval/        Accuracy tests: frozen snapshots and hand-labelled answer sheets
 SECURITY.md             How to report a security problem
-docs/HOW-IT-WORKS.md    A guided tour of the code, with diagrams
-docs/HOW-SECURITY-WORKS.md  A plain-language guide to the security measures
 .github/workflows/      The daily refresh schedule
 .github/dependabot.yml  Weekly dependency updates (with a 7-day cooldown)
 web/                    The website (Next.js)
